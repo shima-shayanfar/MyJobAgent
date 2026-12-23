@@ -2,7 +2,7 @@
 // Read public company job boards (Greenhouse, Lever, Ashby). No key needed.
 // Usage:
 //   node scripts/check-posting.mjs --url "https://jobs.lever.co/acme/1234..."
-//   node scripts/check-posting.mjs --company "Razorpay" --title "Frontend Engineer"
+//   node scripts/check-posting.mjs --company "Shopify" --title "Frontend Engineer"
 // Prints JSON: { found, board, url, title, company, location, description }
 
 const TIMEOUT_MS = 45000; // some boards return several MB of JSON
@@ -147,7 +147,7 @@ async function byUrl(raw) {
 // ---------- mode 2: by company + title ----------
 function slugCandidates(company) {
   const base = company.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').trim();
-  const trimmed = base.replace(/\b(private|pvt|limited|ltd|inc|llc|corp|corporation|co|company|technologies|technology|labs|software|solutions|india|hq)\b/g, ' ').replace(/\s+/g, ' ').trim() || base;
+  const trimmed = base.replace(/\b(private|pvt|limited|ltd|inc|llc|corp|corporation|co|company|technologies|technology|labs|software|solutions|canada|hq)\b/g, ' ').replace(/\s+/g, ' ').trim() || base;
   const set = new Set();
   for (const s of [base, trimmed]) {
     set.add(s.replace(/\s+/g, ''));
@@ -181,6 +181,6 @@ if (typeof args.url === 'string') {
 } else if (typeof args.company === 'string' && typeof args.title === 'string') {
   print(await byCompany(args.company, args.title));
 } else {
-  console.error('Usage:\n  node scripts/check-posting.mjs --url "<greenhouse|lever|ashby job url>"\n  node scripts/check-posting.mjs --company "Razorpay" --title "Frontend Engineer"');
+  console.error('Usage:\n  node scripts/check-posting.mjs --url "<greenhouse|lever|ashby job url>"\n  node scripts/check-posting.mjs --company "Shopify" --title "Frontend Engineer"');
   process.exit(1);
 }

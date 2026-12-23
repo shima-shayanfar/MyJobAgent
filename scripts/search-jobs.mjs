@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Search jobs via JSearch (RapidAPI) and SerpApi Google Jobs, merge and de-duplicate.
-// Usage: node scripts/search-jobs.mjs --query "frontend developer" --location "Bengaluru" [--days 14] [--state "Karnataka"] [--country ca]
+// Usage: node scripts/search-jobs.mjs --query "frontend developer" --location "Toronto" [--days 14] [--province "Ontario"] [--country ca]
 // Prints a JSON array to stdout. Warnings and a one-line summary go to stderr. Keys are never printed.
 
 import { fileURLToPath } from 'node:url';
@@ -33,36 +33,37 @@ const location = typeof args.location === 'string' ? args.location.trim() : '';
 const days = args.days !== undefined ? Number(args.days) : null;
 
 if (!query || !location || (days !== null && (!Number.isFinite(days) || days <= 0))) {
-  console.error('Usage: node scripts/search-jobs.mjs --query "frontend developer" --location "Bengaluru" [--days 14] [--state "Karnataka"]');
+  console.error('Usage: node scripts/search-jobs.mjs --query "frontend developer" --location "Toronto" [--days 14] [--province "Ontario"] [--country ca]');
   process.exit(1);
 }
 
 const warn = (msg) => console.error(`warning: ${msg}`);
 
-// Optional --country: two-letter code (default 'in'). Non-India countries pass --location through as-is to SerpApi.
-const COUNTRY = typeof args.country === 'string' ? args.country.trim().toLowerCase() : 'in';
+// Optional --country: two-letter code (default 'ca'). Non-Canada countries pass --location through as-is to SerpApi.
+const COUNTRY = typeof args.country === 'string' ? args.country.trim().toLowerCase() : 'ca';
 
-// ---------- city -> state (for SerpApi location strings) ----------
-const CITY_STATE = {
-  bengaluru: 'Karnataka', bangalore: 'Karnataka', mysuru: 'Karnataka', mysore: 'Karnataka', mangaluru: 'Karnataka',
-  mumbai: 'Maharashtra', pune: 'Maharashtra', nagpur: 'Maharashtra', thane: 'Maharashtra', 'navi mumbai': 'Maharashtra', nashik: 'Maharashtra',
-  hyderabad: 'Telangana', secunderabad: 'Telangana', warangal: 'Telangana',
-  chennai: 'Tamil Nadu', coimbatore: 'Tamil Nadu', madurai: 'Tamil Nadu',
-  delhi: 'Delhi', 'new delhi': 'Delhi',
-  gurugram: 'Haryana', gurgaon: 'Haryana', faridabad: 'Haryana',
-  noida: 'Uttar Pradesh', 'greater noida': 'Uttar Pradesh', lucknow: 'Uttar Pradesh', kanpur: 'Uttar Pradesh', ghaziabad: 'Uttar Pradesh',
-  kolkata: 'West Bengal', ahmedabad: 'Gujarat', vadodara: 'Gujarat', surat: 'Gujarat', gandhinagar: 'Gujarat',
-  jaipur: 'Rajasthan', udaipur: 'Rajasthan', indore: 'Madhya Pradesh', bhopal: 'Madhya Pradesh',
-  kochi: 'Kerala', cochin: 'Kerala', thiruvananthapuram: 'Kerala', trivandrum: 'Kerala',
-  chandigarh: 'Chandigarh', mohali: 'Punjab', bhubaneswar: 'Odisha', visakhapatnam: 'Andhra Pradesh', vijayawada: 'Andhra Pradesh',
-  patna: 'Bihar', goa: 'Goa', panaji: 'Goa', guwahati: 'Assam', dehradun: 'Uttarakhand', ranchi: 'Jharkhand', raipur: 'Chhattisgarh',
+// ---------- city -> province (for SerpApi location strings) ----------
+const CITY_PROVINCE = {
+  toronto: 'Ontario', ottawa: 'Ontario', mississauga: 'Ontario', brampton: 'Ontario', markham: 'Ontario', vaughan: 'Ontario',
+  'richmond hill': 'Ontario', oakville: 'Ontario', burlington: 'Ontario', hamilton: 'Ontario', waterloo: 'Ontario', kitchener: 'Ontario',
+  cambridge: 'Ontario', guelph: 'Ontario', london: 'Ontario', windsor: 'Ontario', kingston: 'Ontario', oshawa: 'Ontario', barrie: 'Ontario',
+  'st. catharines': 'Ontario', sudbury: 'Ontario',
+  montreal: 'Quebec', 'montréal': 'Quebec', 'quebec city': 'Quebec', 'québec': 'Quebec', laval: 'Quebec', gatineau: 'Quebec', sherbrooke: 'Quebec', longueuil: 'Quebec',
+  vancouver: 'British Columbia', burnaby: 'British Columbia', surrey: 'British Columbia', richmond: 'British Columbia', victoria: 'British Columbia',
+  kelowna: 'British Columbia', coquitlam: 'British Columbia', 'north vancouver': 'British Columbia', abbotsford: 'British Columbia',
+  calgary: 'Alberta', edmonton: 'Alberta', 'red deer': 'Alberta', lethbridge: 'Alberta',
+  winnipeg: 'Manitoba', regina: 'Saskatchewan', saskatoon: 'Saskatchewan',
+  halifax: 'Nova Scotia', dartmouth: 'Nova Scotia', moncton: 'New Brunswick', fredericton: 'New Brunswick', 'saint john': 'New Brunswick',
+  "st. john's": 'Newfoundland and Labrador', charlottetown: 'Prince Edward Island',
+  whitehorse: 'Yukon', yellowknife: 'Northwest Territories', iqaluit: 'Nunavut',
 };
 
 function serpLocation(city) {
-  if (COUNTRY !== 'in') return city;
-  if (/india/i.test(city)) return city;
-  const state = typeof args.state === 'string' ? args.state : CITY_STATE[city.toLowerCase()];
-  return state && state.toLowerCase() !== city.toLowerCase() ? `${city}, ${state}, India` : `${city}, India`;
+  if (COUNTRY !== 'ca') return city;
+  if (/canada/i.test(city)) return city;
+  const given = typeof args.province === 'string' ? args.province : typeof args.state === 'string' ? args.state : null;
+  const province = given ?? CITY_PROVINCE[city.toLowerCase()];
+  return province && province.toLowerCase() !== city.toLowerCase() ? `${city}, ${province}, Canada` : `${city}, Canada`;
 }
 
 // ---------- helpers ----------
@@ -113,7 +114,7 @@ function relativeToIso(s) {
 
 function formatSalary(min, max, currency, period) {
   if (min == null && max == null) return null;
-  const n = (v) => Number(v).toLocaleString('en-IN');
+  const n = (v) => Number(v).toLocaleString('en-CA');
   const range = min != null && max != null && min !== max ? `${n(min)}–${n(max)}` : n(min ?? max);
   return `${currency ? currency + ' ' : ''}${range}${period ? '/' + String(period).toLowerCase() : ''}`;
 }
@@ -206,7 +207,7 @@ async function searchSerpApi() {
 }
 
 // ---------- merge / dedupe ----------
-const COMPANY_NOISE = /\b(private|pvt|limited|ltd|inc|llc|llp|corp|corporation|co|company|technologies|technology|tech|solutions|services|software|india|labs)\b\.?/g;
+const COMPANY_NOISE = /\b(private|pvt|limited|ltd|inc|llc|llp|corp|corporation|co|company|technologies|technology|tech|solutions|services|software|canada|labs)\b\.?/g;
 const normCompany = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(COMPANY_NOISE, ' ').replace(/\s+/g, ' ').trim();
 const TITLE_NOISE = new Set(['the', 'a', 'an', 'and', 'of', 'for', 'in', 'at', 'to', 'with', 'job', 'opening', 'hiring', 'urgent', 'immediate', 'joiner', 'joiners', 'remote', 'hybrid', 'onsite']);
 const titleTokens = (s) => new Set(String(s || '').toLowerCase().replace(/\bsr\b\.?/g, 'senior').replace(/\bjr\b\.?/g, 'junior')

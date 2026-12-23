@@ -54,7 +54,7 @@ All commands run from the project root.
 ### `search-jobs.mjs`: find jobs
 
 ```bash
-node scripts/search-jobs.mjs --query "frontend developer" --location "Bengaluru" [--days 14] [--state "Karnataka"]
+node scripts/search-jobs.mjs --query "frontend developer" --location "Toronto" [--days 14] [--province "Ontario"] [--country ca]
 ```
 
 - **Sources:** searches JSearch and SerpApi Google Jobs at the same time, up to 2 pages each.
@@ -62,13 +62,14 @@ node scripts/search-jobs.mjs --query "frontend developer" --location "Bengaluru"
 - **Output:** an array of `{ title, company, location, remote, salary, postedAt, url, source, api, companyWebsite }`. `api` is `jsearch`, `serpapi` or `both`.
 - **Summary line:** printed on stderr, for example `summary: jsearch=18 serpapi=20 duplicates=5 returned=33`.
 - **Failures:** if one API fails or runs out of quota, you get a warning and the other API's results. If both fail, you get a warning and `[]`.
-- **Location:** the search is limited to India (`country=in`). SerpApi needs a state, which is looked up for common Indian cities. For other cities, pass `--state`.
+- **Location:** the search covers Canada by default (`--country ca`). SerpApi needs a province, which is looked up for common Canadian cities. For other cities, pass `--province`.
+- **Other countries:** pass a two-letter code such as `--country us`, and give the full location yourself, for example `--location "Austin, Texas, United States"`.
 
 ### `check-posting.mjs`: read a company's own job page
 
 ```bash
 node scripts/check-posting.mjs --url "https://jobs.lever.co/acme/1234..."
-node scripts/check-posting.mjs --company "Razorpay" --title "Frontend Engineer"
+node scripts/check-posting.mjs --company "Shopify" --title "Frontend Engineer"
 ```
 
 - **Supported boards:** reads public Greenhouse, Lever and Ashby boards. No key is needed.
@@ -78,9 +79,9 @@ node scripts/check-posting.mjs --company "Razorpay" --title "Frontend Engineer"
 ### `hunter.mjs`: find people and emails
 
 ```bash
-node scripts/hunter.mjs domain --domain razorpay.com --out jobs/SLUG/hunter.json
-node scripts/hunter.mjs find   --domain razorpay.com --first Rahul --last Sharma
-node scripts/hunter.mjs verify --email rahul.sharma@razorpay.com
+node scripts/hunter.mjs domain --domain shopify.com --out jobs/SLUG/hunter.json
+node scripts/hunter.mjs find   --domain shopify.com --first Alex --last Martin
+node scripts/hunter.mjs verify --email alex.martin@shopify.com
 ```
 
 | Command | What it does | Output |

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Hunter.io helper. Optional: if HUNTER_API_KEY is empty, prints {"enabled": false} and exits 0.
 // Usage:
-//   node scripts/hunter.mjs domain --domain razorpay.com [--out jobs/SLUG/hunter.json]
-//   node scripts/hunter.mjs find   --domain razorpay.com --first Rahul --last Sharma
-//   node scripts/hunter.mjs verify --email rahul.sharma@razorpay.com
+//   node scripts/hunter.mjs domain --domain shopify.com [--out jobs/SLUG/hunter.json]
+//   node scripts/hunter.mjs find   --domain shopify.com --first Alex --last Martin
+//   node scripts/hunter.mjs verify --email alex.martin@shopify.com
 // Results go to stdout as JSON. Errors are one line on stderr (exit code 1). The key is never printed.
 
 import { fileURLToPath } from 'node:url';
@@ -31,9 +31,9 @@ function parseArgs(argv) {
 }
 
 const USAGE = `Usage:
-  node scripts/hunter.mjs domain --domain razorpay.com [--out jobs/SLUG/hunter.json]
-  node scripts/hunter.mjs find --domain razorpay.com --first Rahul --last Sharma
-  node scripts/hunter.mjs verify --email rahul.sharma@razorpay.com`;
+  node scripts/hunter.mjs domain --domain shopify.com [--out jobs/SLUG/hunter.json]
+  node scripts/hunter.mjs find --domain shopify.com --first Alex --last Martin
+  node scripts/hunter.mjs verify --email alex.martin@shopify.com`;
 
 const args = parseArgs(process.argv.slice(2));
 const command = args._[0];
