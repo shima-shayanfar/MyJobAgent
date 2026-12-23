@@ -1,0 +1,9 @@
+{
+  "name": "myjobagent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer": "^26.3.0"
+  }
+}
